@@ -1,125 +1,185 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { GraduationCap, Award, ExternalLink, X } from 'lucide-react';
 import { portfolioData } from '@/data/portfolio';
+import SpotlightCard from './SpotlightCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Education() {
     const containerRef = useRef<HTMLDivElement>(null);
+    const [selectedCert, setSelectedCert] = useState<{ image: string; name: string; pdf?: string } | null>(null);
 
     useEffect(() => {
         const ctx = gsap.context(() => {
-            // Stats animation
-            gsap.from('.stat-box', {
-                scrollTrigger: {
-                    trigger: '.stats-container',
-                    start: 'top 80%',
-                },
-                scale: 0.5,
-                opacity: 0,
-                duration: 0.5,
-                stagger: 0.1,
-                ease: 'back.out(1.7)',
-            });
-
-            // Certs animation
-            gsap.from('.cert-card', {
-                scrollTrigger: {
-                    trigger: '.certs-grid',
-                    start: 'top 75%',
-                },
-                y: 60,
-                opacity: 0,
-                duration: 0.8,
-                stagger: 0.2,
-                ease: 'power3.out',
-            });
-
+            gsap.fromTo(
+                '.edu-reveal',
+                { y: 24, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.6,
+                    stagger: 0.08,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                        trigger: containerRef.current,
+                        start: 'top 85%',
+                        once: true,
+                    },
+                }
+            );
         }, containerRef);
         return () => ctx.revert();
     }, []);
 
     return (
-        <section id="education" ref={containerRef} className="py-20 bg-background text-foreground">
-            <div className="container mx-auto px-6">
-                <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 relative font-[family-name:var(--font-syne)]">
-                    Education & Certifications
-                    <span className="block w-24 h-1 bg-green-500 mx-auto mt-4 rounded-full" />
-                </h2>
-
-                {/* Competitive Programming / Stats */}
-                <div className="stats-container grid md:grid-cols-2 gap-12 mb-24 items-center">
-                    <div className="flex justify-center">
-                        <img src="/images/Programming.svg" alt="Programming" className="w-full max-w-sm drop-shadow-2xl" />
+        <section id="education" ref={containerRef} className="py-20 sm:py-24 text-foreground relative">
+            <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
+                            Credentials
+                        </p>
+                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-2">
+                            Education &amp; Certifications
+                        </h2>
                     </div>
-                    <div className="space-y-6">
-                        <h3 className="text-3xl font-bold">Competitive Programming</h3>
-                        <p className="text-gray-400">Active participant on various coding platforms.</p>
-                        <div className="flex gap-6">
-                            <a href="https://www.hackerrank.com/Ajitverma?hr_r=1" target="_blank" className="hover:text-green-500 transition-colors">
-                                <span className="text-xl font-bold">HackerRank</span>
-                            </a>
-                            <a href="https://www.hackerearth.com/@ajit457" target="_blank" className="hover:text-blue-500 transition-colors">
-                                <span className="text-xl font-bold">HackerEarth</span>
-                            </a>
-                        </div>
-
-                        <div className="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="stat-box bg-card p-4 rounded-xl border border-card-border">
-                                <div className="text-4xl font-bold text-green-400">98</div>
-                                <div className="text-sm text-gray-400">Marks in Computer Science</div>
-                            </div>
-                            <div className="stat-box bg-card p-4 rounded-xl border border-card-border">
-                                <div className="text-4xl font-bold text-green-400">87%</div>
-                                <div className="text-sm text-gray-400">In 12th Grade</div>
-                            </div>
-                        </div>
-                    </div>
+                    <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
+                        Academic foundation in Computer Applications at University of Kota alongside verified technical certifications.
+                    </p>
                 </div>
 
-                <div className="edu-grid grid md:grid-cols-2 gap-12">
+                {/* Key Academic Metrics */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-12">
+                    <SpotlightCard className="edu-reveal rounded-2xl p-6">
+                        <div className="text-2xl sm:text-3xl font-bold">3rd Sem</div>
+                        <div className="text-xs sm:text-sm text-zinc-500 mt-1">IMCA &bull; University of Kota</div>
+                    </SpotlightCard>
+                    <SpotlightCard className="edu-reveal rounded-2xl p-6">
+                        <div className="text-2xl sm:text-3xl font-bold">98 / 100</div>
+                        <div className="text-xs sm:text-sm text-zinc-500 mt-1">Computer Science (12th CBSE)</div>
+                    </SpotlightCard>
+                    <SpotlightCard className="edu-reveal rounded-2xl p-6">
+                        <div className="text-2xl sm:text-3xl font-bold">87%</div>
+                        <div className="text-xs sm:text-sm text-zinc-500 mt-1">Senior Secondary Aggregate</div>
+                    </SpotlightCard>
+                </div>
 
+                <div className="grid lg:grid-cols-12 gap-8">
                     {/* Education Column */}
-                    <div className="space-y-8">
-                        <h3 className="text-3xl font-bold mb-8 text-purple-400">Education</h3>
+                    <div className="lg:col-span-5 space-y-4">
+                        <h3 className="text-lg font-bold flex items-center gap-2 text-zinc-500 uppercase tracking-wider text-xs">
+                            <GraduationCap className="w-4 h-4" />
+                            Academic History
+                        </h3>
                         {portfolioData.education.map((edu, idx) => (
-                            <div key={idx} className="edu-card p-6 bg-card rounded-2xl border border-card-border hover:border-purple-500/50 transition-all">
-                                <div className="flex justify-between items-start mb-2">
-                                    <h4 className="text-xl font-bold">{edu.degree}</h4>
-                                    <span className="text-sm px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full">{edu.year}</span>
+                            <SpotlightCard key={idx} className="edu-reveal rounded-2xl p-6">
+                                <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
+                                    <h4 className="text-lg font-bold">{edu.degree}</h4>
+                                    <span className="text-xs px-2.5 py-1 bg-foreground/5 border border-card-border rounded-lg text-zinc-500">
+                                        {edu.year}
+                                    </span>
                                 </div>
-                                <p className="text-gray-400">{edu.institution}</p>
-                                {edu.score && <p className="text-gray-500 text-sm mt-2">Score: {edu.score}</p>}
-                            </div>
+                                <p className="text-sm text-zinc-600 dark:text-zinc-300">{edu.institution}</p>
+                                {edu.semester && (
+                                    <p className="text-xs text-foreground font-medium mt-2">{edu.semester}</p>
+                                )}
+                                {edu.focus && (
+                                    <p className="text-xs text-zinc-500 mt-1">{edu.focus}</p>
+                                )}
+                                {edu.score && (
+                                    <p className="text-xs text-foreground font-medium mt-2">Score: {edu.score}</p>
+                                )}
+                            </SpotlightCard>
                         ))}
                     </div>
 
                     {/* Certifications Column */}
-                    <div className="space-y-8">
-                        <h3 className="text-3xl font-bold mb-8 text-blue-400">Certifications</h3>
-                        <div className="grid gap-6">
+                    <div className="lg:col-span-7 space-y-4">
+                        <h3 className="text-lg font-bold flex items-center gap-2 text-zinc-500 uppercase tracking-wider text-xs">
+                            <Award className="w-4 h-4" />
+                            Verified Certifications
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {portfolioData.certifications.map((cert, idx) => (
-                                <div key={idx} className="cert-card group relative p-6 bg-card rounded-2xl border border-card-border hover:border-blue-500/50 transition-all overflow-hidden">
-                                    <div className="relative z-10">
-                                        <h4 className="text-xl font-bold group-hover:text-blue-400 transition-colors">{cert.name}</h4>
-                                        <p className="text-gray-400">{cert.issuer}</p>
-                                        <p className="text-sm text-gray-600 mt-1">{cert.date}</p>
+                                <div
+                                    key={idx}
+                                    className="edu-reveal group glass-panel rounded-2xl overflow-hidden cursor-pointer hover:border-zinc-400/40 dark:hover:border-zinc-600/70 transition-colors"
+                                    onClick={() => setSelectedCert({ image: cert.image, name: cert.name, pdf: cert.pdf })}
+                                >
+                                    <div className="h-36 w-full overflow-hidden bg-zinc-900 relative">
+                                        <img
+                                            src={cert.image}
+                                            alt={cert.name}
+                                            loading="lazy"
+                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
                                     </div>
-                                    {cert.image && (
-                                        <div className="absolute right-[-20px] bottom-[-20px] w-24 h-24 opacity-20 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500 rotate-12">
-                                            <img src={cert.image} alt={cert.name} className="w-full h-full object-cover rounded-lg" />
+                                    <div className="p-4">
+                                        <h4 className="text-sm font-bold line-clamp-1" title={cert.name}>
+                                            {cert.name}
+                                        </h4>
+                                        <div className="flex justify-between items-center mt-1.5 text-xs text-zinc-500">
+                                            <span>{cert.issuer}</span>
+                                            <span>{cert.date}</span>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-
                 </div>
             </div>
+
+            {/* Lightbox Modal */}
+            {selectedCert && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+                    onClick={() => setSelectedCert(null)}
+                >
+                    <div
+                        className="relative max-w-4xl max-h-[90vh] w-full bg-background text-foreground rounded-2xl overflow-hidden shadow-2xl border border-card-border"
+                        onClick={(e) => e.stopPropagation()}
+                        data-lenis-prevent
+                    >
+                        <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+                            {selectedCert.pdf && (
+                                <a
+                                    href={selectedCert.pdf}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-foreground text-background text-xs font-medium rounded-lg"
+                                >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                    PDF
+                                </a>
+                            )}
+                            <button
+                                type="button"
+                                aria-label="Close Certificate"
+                                onClick={() => setSelectedCert(null)}
+                                className="p-2 bg-black/70 text-white rounded-full border border-white/15 cursor-pointer"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-2 bg-black">
+                            <img
+                                src={selectedCert.image}
+                                alt={selectedCert.name}
+                                className="w-full h-full object-contain max-h-[78vh] rounded-xl"
+                            />
+                        </div>
+                        <div className="p-4 bg-card border-t border-card-border text-center">
+                            <h3 className="text-base sm:text-lg font-bold">{selectedCert.name}</h3>
+                        </div>
+                    </div>
+                </div>
+            )}
         </section>
     );
 }

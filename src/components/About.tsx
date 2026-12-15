@@ -3,38 +3,40 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Smartphone, Globe, Layers } from 'lucide-react';
+import SpotlightCard from './SpotlightCard';
+import { portfolioData } from '@/data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const features = [
+const capabilities = [
     {
-        title: 'Data Analytics & ML',
-        description: [
-            '💥 Developing Models that clean, transform and analyse raw data to discover useful information, in order to make conclusions about the data.',
-            '💥 Experience of working with different languages like MYSQL, PYTHON, HTML, C++, CSS, JavaScript etc. And have knowledge of Data analysis algorithms and techniques.'
-        ],
-        image: '/images/Data_Analysis.svg',
-        align: 'left',
+        title: 'Web Development & Design',
+        subtitle: 'WebCrafters • Executive Plans',
+        icon: Globe,
+        description:
+            'Designing and engineering fast, SEO-structured, mobile-compatible websites for businesses in Kota and beyond—including Krishna Sheeshmahal, Shree Kalyan Hospital, Aryan Heights, and Bhavya Computer Classes.',
+        deliverables: ['Responsive Architecture', 'Local & Technical SEO', 'Performance Optimization'],
+        span: 'lg:col-span-7',
     },
     {
-        title: 'Web Development',
-        description: [
-            '💥 Building Fully responsive website frontend using HTML, CSS, Bootstrap and Javascript.',
-            '💥 As of now I have knowledge only of frontend and also learning backend but in near future I will learn more skills and excited to explore React, NodeJS, Django, Flask and many more.',
-            '💥 I have also used Adobe Photoshop, Illustrator and Figma to design User interface of websites and designed logos.'
-        ],
-        image: '/images/website.svg',
-        align: 'right', // Alternate alignment if desired, or keep uniform
+        title: 'Mobile App Development',
+        subtitle: 'Flutter • Dart • Firebase',
+        icon: Smartphone,
+        description:
+            'Building cross-platform Android and iOS applications with clean state management and responsive interfaces, including Aapno College and Taskify.',
+        deliverables: ['Cross-Platform Builds', 'Firebase Auth & Cloud', 'Mobile UI/UX'],
+        span: 'lg:col-span-5',
     },
     {
-        title: 'Data Structures and Algorithms',
-        description: [
-            '💥 I have knowledge of Data Structures like Hash Tables, Trees, Tries, Graphs, and various algorithms for solving various problems efficiently.',
-            '💥 I am also interested in learning Data Structures and Algorithms are the heart of programming, so I love to solve programming questions in different competitive websites like Codeforces, Codechef, Hackerrank and many more.'
-        ],
-        image: '/images/Programming.svg', // Reusing an existing image or generic one
-        align: 'left',
-    }
+        title: 'UI/UX, Backend & Media',
+        subtitle: 'Full-Stack & Content',
+        icon: Layers,
+        description:
+            'Combining Python, C/C++, and SQL databases with Figma UI/UX implementation, video editing, and content editing to deliver complete digital products.',
+        deliverables: ['Figma Prototyping', 'SQL & Backend Logic', 'Video & Content Editing'],
+        span: 'lg:col-span-12',
+    },
 ];
 
 export default function About() {
@@ -42,56 +44,110 @@ export default function About() {
 
     useEffect(() => {
         const ctx = gsap.context(() => {
-            gsap.utils.toArray('.feature-card').forEach((card: any, i) => {
-                gsap.from(card, {
-                    scrollTrigger: {
-                        trigger: card,
-                        start: 'top 80%',
-                        toggleActions: 'play none none reverse',
-                    },
-                    y: 50,
-                    opacity: 0,
-                    duration: 0.8,
+            gsap.fromTo(
+                '.bento-about-card',
+                { y: 28, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.65,
+                    stagger: 0.1,
                     ease: 'power3.out',
-                });
-            });
+                    clearProps: 'transform,opacity',
+                    scrollTrigger: {
+                        trigger: '.bento-about-grid',
+                        start: 'top 88%',
+                        once: true,
+                    },
+                }
+            );
         }, containerRef);
         return () => ctx.revert();
     }, []);
 
     return (
-        <section id="about" ref={containerRef} className="py-20 bg-background text-foreground">
-            <div className="container mx-auto px-6">
-                <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 relative font-[family-name:var(--font-syne)]">
-                    What I Do ?
-                    <span className="block w-24 h-1 bg-purple-500 mx-auto mt-4 rounded-full" />
-                </h2>
-
-                <div className="space-y-20">
-                    {features.map((feature, index) => (
-                        <div
-                            key={index}
-                            className={`feature-card flex flex-col md:flex-row items-center gap-12 ${index % 2 === 1 ? 'md:flex-row-reverse' : ''
-                                }`}
+        <section id="about" ref={containerRef} className="py-20 sm:py-24 text-foreground">
+            <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
+                            Capabilities
+                        </p>
+                        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-2">
+                            What I Do
+                        </h2>
+                    </div>
+                    <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
+                        Pursuing <span className="text-foreground font-medium">IMCA (3rd Sem)</span> at University of Kota while delivering client websites and apps with{' '}
+                        <a
+                            href={portfolioData.profile.organization.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-foreground underline underline-offset-4 hover:opacity-75"
                         >
-                            <div className="flex-1 w-full max-w-md">
-                                <img
-                                    src={feature.image}
-                                    alt={feature.title}
-                                    className="w-full h-auto hover:scale-105 transition-transform duration-500 drop-shadow-[0_0_15px_rgba(168,85,247,0.3)]"
-                                />
-                            </div>
-                            <div className="flex-1 space-y-6 text-center md:text-left">
-                                <h3 className="text-3xl font-bold text-foreground font-[family-name:var(--font-syne)]">{feature.title}</h3>
-                                <div className="text-gray-600 dark:text-gray-400 text-lg leading-relaxed space-y-4">
-                                    {feature.description.map((line, i) => (
-                                        <p key={i}>{line}</p>
+                            WebCrafters
+                        </a>{' '}
+                        and <span className="text-foreground font-medium">Executive Plans</span>.
+                    </p>
+                </div>
+
+                <div className="bento-about-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    {capabilities.map((cap) => {
+                        const Icon = cap.icon;
+                        return (
+                            <SpotlightCard
+                                key={cap.title}
+                                className={`bento-about-card ${cap.span} rounded-2xl p-6 sm:p-8 flex flex-col justify-between`}
+                            >
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <span className="text-xs font-medium text-zinc-500">
+                                            {cap.subtitle}
+                                        </span>
+                                        <div className="p-2 rounded-lg bg-foreground/5 border border-card-border">
+                                            <Icon className="w-4 h-4 text-zinc-400" />
+                                        </div>
+                                    </div>
+                                    <h3 className="text-xl sm:text-2xl font-bold">{cap.title}</h3>
+                                    <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                        {cap.description}
+                                    </p>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2 pt-6 mt-6 border-t border-card-border">
+                                    {cap.deliverables.map((item) => (
+                                        <span
+                                            key={item}
+                                            className="px-3 py-1 rounded-lg text-xs font-medium bg-foreground/5 text-zinc-600 dark:text-zinc-300 border border-card-border"
+                                        >
+                                            {item}
+                                        </span>
                                     ))}
                                 </div>
-                            </div>
-                        </div>
-                    ))}
+                            </SpotlightCard>
+                        );
+                    })}
                 </div>
+
+                <SpotlightCard className="mt-5 rounded-2xl p-6 sm:p-8">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                        <div>
+                            <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+                                Project Inquiries
+                            </p>
+                            <h3 className="text-lg sm:text-xl font-bold mt-1">
+                                Looking to launch a website or mobile app?
+                            </h3>
+                        </div>
+                        <a
+                            href="#contact"
+                            className="apple-primary-btn px-6 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2 shrink-0"
+                        >
+                            Start WhatsApp Inquiry
+                            <ArrowUpRight className="w-4 h-4" />
+                        </a>
+                    </div>
+                </SpotlightCard>
             </div>
         </section>
     );

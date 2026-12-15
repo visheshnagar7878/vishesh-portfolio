@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, ArrowUpRight, Search } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import CommandPalette from './CommandPalette';
+import { portfolioData } from '@/data/portfolio';
 
 const navItems = [
     { name: 'Home', href: '/' },
@@ -12,81 +14,148 @@ const navItems = [
     { name: 'Skills', href: '/skills' },
     { name: 'Education', href: '/education' },
     { name: 'Projects', href: '/projects' },
+    { name: 'Blog', href: '/blog' },
     { name: 'Contact', href: '/contact' },
 ];
 
 export default function Navbar() {
-    const navRef = useRef<HTMLElement>(null);
     const [isOpen, setIsOpen] = useState(false);
+    const [paletteOpen, setPaletteOpen] = useState(false);
+    const [scrollProgress, setScrollProgress] = useState(0);
 
     useEffect(() => {
-        const ctx = gsap.context(() => {
-            gsap.from(navRef.current, {
-                y: -100,
-                opacity: 0,
-                duration: 1,
-                ease: 'power3.out',
-                delay: 0.5,
-            });
-        });
-        return () => ctx.revert();
+        const handleScroll = () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (docHeight > 0) {
+                setScrollProgress(Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)));
+            }
+        };
+
+        const handleGlobalKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setPaletteOpen((prev) => !prev);
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('keydown', handleGlobalKey);
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('keydown', handleGlobalKey);
+        };
     }, []);
 
-    const toggleMenu = () => setIsOpen(!isOpen);
-
     return (
-        <header
-            ref={navRef}
-            className="fixed top-0 left-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-white/10 dark:border-white/10 border-black/5"
-        >
-            <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-                <Link href="/" className="text-2xl font-bold tracking-tighter hover:text-purple-400 transition-colors">
-                    vishesh nagar
-                </Link>
+        <>
+            <motion.header
+                initial={{ y: -24, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                className="fixed top-3 sm:top-4 left-0 w-full z-50 px-3 sm:px-6 pointer-events-none"
+            >
+                <div className="container mx-auto max-w-6xl pointer-events-auto">
+                    {/* Dynamic Island Pill */}
+                    <div className="relative glass-nav rounded-full px-3.5 sm:px-6 py-2 sm:py-2.5 flex justify-between items-center overflow-hidden gap-2">
+                        <div
+                            className="absolute bottom-0 left-0 h-[1.5px] bg-[#0071e3] dark:bg-[#2997ff] transition-[width] duration-150"
+                            style={{ width: `${scrollProgress}%` }}
+                        />
 
-                {/* Desktop Menu */}
-                <nav className="hidden md:flex items-center space-x-8">
-                    {navItems.map((item) => (
                         <Link
-                            key={item.name}
-                            href={item.href}
-                            className="text-sm uppercase tracking-widest hover:text-purple-400 transition-colors relative group"
+                            href="/"
+                            className="text-sm sm:text-base font-bold tracking-tight hover:opacity-75 transition-opacity flex items-center gap-2 shrink-0"
                         >
-                            {item.name}
-                            <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-purple-400 transition-all group-hover:w-full" />
+                            <span>Vishesh Nagar</span>
                         </Link>
-                    ))}
-                    <div className="pl-4 border-l border-white/20">
-                        <ThemeToggle />
-                    </div>
-                </nav>
 
-                {/* Mobile Toggle & Theme */}
-                <div className="md:hidden flex items-center gap-4">
-                    <ThemeToggle />
-                    <button className="text-white" onClick={toggleMenu}>
-                        {isOpen ? <X /> : <Menu />}
-                    </button>
-                </div>
-            </div>
+                        {/* Desktop Navigation */}
+                        <nav className="hidden lg:flex items-center gap-1">
+                            {navItems.map((item) => (
+                                <Link
+                                    key={item.name}
+                                    href={item.href}
+                                    className="px-3 py-1.5 rounded-full text-xs font-medium text-zinc-500 dark:text-zinc-300 hover:text-foreground hover:bg-foreground/10 transition-colors"
+                                >
+                                    {item.name}
+                                </Link>
+                            ))}
+                        </nav>
 
-            {/* Mobile Menu */}
-            {isOpen && (
-                <div className="md:hidden bg-black/90 absolute top-full left-0 w-full p-6 border-b border-white/10">
-                    <nav className="flex flex-col space-y-4">
-                        {navItems.map((item) => (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className="text-lg font-medium hover:text-purple-400"
-                                onClick={() => setIsOpen(false)}
+                        {/* Desktop Right Actions */}
+                        <div className="hidden lg:flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setPaletteOpen(true)}
+                                aria-label="Open Spotlight Search"
+                                className="glass-btn px-3 py-1.5 rounded-full text-xs text-zinc-500 dark:text-zinc-300 inline-flex items-center gap-1.5 cursor-pointer"
                             >
-                                {item.name}
-                            </Link>
-                        ))}
-                    </nav>
+                                <Search className="w-3.5 h-3.5" />
+                                <span className="font-mono text-[11px]">⌘K</span>
+                            </button>
+                            <ThemeToggle />
+                            <a
+                                href={`https://wa.me/${portfolioData.profile.whatsappNumber}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="apple-primary-btn px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1"
+                            >
+                                Contact
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                            </a>
+                        </div>
+
+                        {/* Mobile & Tablet Toggle */}
+                        <div className="lg:hidden flex items-center gap-1.5 sm:gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setPaletteOpen(true)}
+                                aria-label="Open Spotlight Search"
+                                className="glass-btn p-2 rounded-full text-foreground cursor-pointer"
+                            >
+                                <Search className="w-4 h-4" />
+                            </button>
+                            <ThemeToggle />
+                            <button
+                                type="button"
+                                aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                                className="glass-btn p-2 rounded-full text-foreground cursor-pointer"
+                                onClick={() => setIsOpen(!isOpen)}
+                            >
+                                {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Dynamic Island Expanded Control Center Drawer (Mobile & Tablet) */}
+                    <AnimatePresence>
+                        {isOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                                className="lg:hidden mt-2 glass-nav rounded-[24px] p-3 shadow-2xl max-h-[75dvh] overflow-y-auto"
+                            >
+                                <nav className="grid grid-cols-2 gap-1.5">
+                                    {navItems.map((item) => (
+                                        <Link
+                                            key={item.name}
+                                            href={item.href}
+                                            className="text-sm font-medium py-2.5 px-3.5 rounded-2xl hover:bg-foreground/10 transition-colors"
+                                            onClick={() => setIsOpen(false)}
+                                        >
+                                            {item.name}
+                                        </Link>
+                                    ))}
+                                </nav>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
-            )}
-        </header>
+            </motion.header>
+
+            <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
+        </>
     );
 }

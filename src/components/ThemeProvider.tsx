@@ -11,51 +11,37 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function applyThemeToDom(targetTheme: Theme) {
+    document.documentElement.setAttribute('data-theme', targetTheme);
+    if (targetTheme === 'light') {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+    } else {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+    }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const [theme, setTheme] = useState<Theme>('dark');
-    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
-        setMounted(true);
-        const savedTheme = localStorage.getItem('theme') as Theme;
-        if (savedTheme) {
-            setTheme(savedTheme);
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            if (savedTheme === 'light') {
-                document.documentElement.classList.add('light');
-                document.documentElement.classList.remove('dark');
-            } else {
-                document.documentElement.classList.add('dark');
-                document.documentElement.classList.remove('light');
-            }
+        const savedTheme = localStorage.getItem('theme') as Theme | null;
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+            applyThemeToDom(savedTheme);
+            queueMicrotask(() => setTheme(savedTheme));
         } else {
-            // Default to dark
-            document.documentElement.classList.add('dark');
-            document.documentElement.setAttribute('data-theme', 'dark');
+            applyThemeToDom('dark');
         }
     }, []);
 
     const toggleTheme = () => {
-        const newTheme = theme === 'dark' ? 'light' : 'dark';
+        const newTheme: Theme = theme === 'dark' ? 'light' : 'dark';
         setTheme(newTheme);
         localStorage.setItem('theme', newTheme);
-        document.documentElement.setAttribute('data-theme', newTheme);
-
-        if (newTheme === 'light') {
-            document.documentElement.classList.add('light');
-            document.documentElement.classList.remove('dark');
-        } else {
-            document.documentElement.classList.add('dark');
-            document.documentElement.classList.remove('light');
-        }
+        applyThemeToDom(newTheme);
     };
 
-    // Prevent hydration mismatch by handling mount state inside the provider if necessary, 
-    // but we MUST provide the context. Alternatively, just return children wrapped in provider always.
-    // To avoid hydration mismatch on the HTML attribute 'data-theme', we do that in useEffect (which we do).
-    // If the valid theme state causes visual mismatch, we accept the flash or use a script.
-
-    // We remove the early return that strips the provider.
     return (
         <ThemeContext.Provider value={{ theme, toggleTheme }}>
             {children}

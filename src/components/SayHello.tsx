@@ -2,65 +2,37 @@
 
 import { useState } from 'react';
 import confetti from 'canvas-confetti';
+import { Sparkles } from 'lucide-react';
 
 export default function SayHello() {
     const [clicks, setClicks] = useState(0);
 
     const handleClick = () => {
-        setClicks(prev => prev + 1);
+        setClicks((prev) => prev + 1);
 
-        // Confetti explosion
-        const count = 200;
-        const defaults = {
-            origin: { y: 0.7 },
+        confetti({
+            particleCount: 60,
+            spread: 70,
+            origin: { y: 0.75 },
             zIndex: 1000,
-        };
-
-        function fire(particleRatio: number, opts: any) {
-            confetti({
-                ...defaults,
-                ...opts,
-                particleCount: Math.floor(count * particleRatio)
-            });
-        }
-
-        fire(0.25, {
-            spread: 26,
-            startVelocity: 55,
-        });
-        fire(0.2, {
-            spread: 60,
-        });
-        fire(0.35, {
-            spread: 100,
-            decay: 0.91,
-            scalar: 0.8
-        });
-        fire(0.1, {
-            spread: 120,
-            startVelocity: 25,
-            decay: 0.92,
-            scalar: 1.2
-        });
-        fire(0.1, {
-            spread: 120,
-            startVelocity: 45,
         });
     };
 
     return (
-        <div className="mt-12 text-center">
-            <div className="inline-block p-[2px] rounded-full bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 hover:scale-105 transition-transform">
-                <button
-                    onClick={handleClick}
-                    className="px-8 py-3 bg-black rounded-full text-white font-bold text-lg relative overflow-hidden group"
-                >
-                    <span className="relative z-10 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:to-yellow-500 transition-colors">
-                        👋 Say Hello!
+        <div className="mt-8 text-center">
+            <button
+                type="button"
+                onClick={handleClick}
+                className="glass-btn px-7 py-3.5 rounded-2xl font-semibold text-sm inline-flex items-center gap-2.5 cursor-pointer"
+            >
+                <Sparkles className="w-4 h-4 text-purple-400" />
+                <span>Send Applause</span>
+                {clicks > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-mono bg-purple-500/20 text-purple-400">
+                        {clicks}
                     </span>
-                </button>
-            </div>
-            {clicks > 0 && <p className="mt-4 text-gray-500 text-sm animate-bounce">Hello x {clicks}!</p>}
+                )}
+            </button>
         </div>
     );
 }
