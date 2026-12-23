@@ -98,6 +98,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  other: {
+    "p:domain_verify": "4daf9c4261d6789db397000b3e9c4b48",
+  },
 };
 
 export default function RootLayout({
